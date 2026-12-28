@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VibeRoom"
+rootProject.name = "LumiRoom"
 include(":app")
