@@ -4,6 +4,8 @@ import android.webkit.JavascriptInterface
 import org.json.JSONObject
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 class LiveKitBridge(
     private val roomName: String,
@@ -34,7 +36,7 @@ class LiveKitBridge(
 
         val request = Request.Builder()
             .url(BuildConfig.LIVEKIT_TOKEN_URL)
-            .post(okhttp3.RequestBody.create(okhttp3.MediaType.get("application/json"), body))
+            .post(body.toRequestBody("application/json".toMediaType()))
             .build()
 
         return try {
