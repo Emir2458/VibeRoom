@@ -1,0 +1,8 @@
+{
+  "name": "viberoom-livekit-token-server",
+  "private": true,
+  "dependencies": {
+    "express": "4.21.2",
+    "livekit-server-sdk": "2.9.7"
+  }
+}

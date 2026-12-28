@@ -1,0 +1,50 @@
+package com.viberoom.app
+
+import android.webkit.JavascriptInterface
+import org.json.JSONObject
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+class LiveKitBridge(
+    private val roomName: String,
+    private val mode: String
+) {
+    @JavascriptInterface
+    fun getRoomName(): String = roomName
+
+    @JavascriptInterface
+    fun getMode(): String = mode
+
+    @JavascriptInterface
+    fun getWsUrl(): String = BuildConfig.LIVEKIT_WS_URL
+
+    @JavascriptInterface
+    fun getTokenUrl(): String = BuildConfig.LIVEKIT_TOKEN_URL
+
+    @JavascriptInterface
+    fun getIdentity(): String = if (mode == "publish") "host-${System.currentTimeMillis()}" else "viewer-${System.currentTimeMillis()}"
+
+    @JavascriptInterface
+    fun fetchToken(identity: String): String {
+        val body = JSONObject()
+            .put("roomName", roomName)
+            .put("identity", identity)
+            .put("canPublish", mode == "publish")
+            .toString()
+
+        val request = Request.Builder()
+            .url(BuildConfig.LIVEKIT_TOKEN_URL)
+            .post(okhttp3.RequestBody.create(okhttp3.MediaType.get("application/json"), body))
+            .build()
+
+        return try {
+            OkHttpClient().newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw IllegalStateException("Token HTTP ${response.code}")
+                val json = JSONObject(response.body?.string().orEmpty())
+                json.optString("token")
+            }
+        } catch (error: Exception) {
+            ""
+        }
+    }
+}

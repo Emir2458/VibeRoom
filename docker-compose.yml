@@ -1,0 +1,22 @@
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --config /config/livekit.yaml
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    volumes:
+      - ./livekit/livekit.yaml:/config/livekit.yaml:ro
+
+  token-server:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./server:/app
+    command: sh -c "npm install --omit=dev && node index.js"
+    ports:
+      - "3001:3001"
+    environment:
+      LIVEKIT_API_KEY: viberoom-key
+      LIVEKIT_API_SECRET: viberoom-secret-change-in-production

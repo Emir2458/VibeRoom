@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    * { box-sizing: border-box } body { margin:0; background:#05050a; color:white; font-family:sans-serif }
+    #stage { height:100vh; display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; padding:8px; align-content:start }
+    video { width:100%; height:230px; object-fit:cover; background:#171722; border-radius:14px }
+    #status { position:fixed; left:12px; right:12px; bottom:12px; background:#171722cc; border-radius:12px; padding:12px; text-align:center }
+  </style>
+  <script type="module">
+    import { Room, RoomEvent, Track } from "https://cdn.jsdelivr.net/npm/livekit-client@2.15.13/dist/livekit-client.esm.mjs";
+
+    const roomName = VibeRoom.getRoomName();
+    const mode = VibeRoom.getMode();
+    const identity = VibeRoom.getIdentity();
+    const status = document.getElementById("status");
+
+    async function start() {
+      const token = VibeRoom.fetchToken(identity);
+      if (!token) {
+        status.textContent = "Token alınamadı. LiveKit sunucusunu ve token servisini çalıştır.";
+        return;
+      }
+      const room = new Room({ adaptiveStream: true, dynacast: true });
+      room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+        if (track.kind === Track.Kind.Video || track.kind === Track.Kind.Audio) {
+          const element = track.attach();
+          element.id = participant.identity;
+          document.getElementById("stage").appendChild(element);
+        }
+      });
+      room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach(el => el.remove()));
+      room.on(RoomEvent.Disconnected, () => status.textContent = "Bağlantı kapandı");
+
+      try {
+        await room.connect(VibeRoom.getWsUrl(), token);
+        status.textContent = mode === "publish" ? "Yayın açıldı" : "Yayına bağlanıldı";
+        if (mode === "publish") {
+          await room.localParticipant.enableCameraAndMicrophone();
+          room.localParticipant.videoTrackPublications.forEach(publication => {
+            const el = publication.videoTrack?.attach();
+            if (el) document.getElementById("stage").appendChild(el);
+          });
+        }
+      } catch (error) {
+        status.textContent = "Bağlantı hatası: " + error.message;
+      }
+    }
+    start();
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="status">LiveKit'e bağlanılıyor...</div>
+</body>
+</html>
