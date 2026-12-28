@@ -3,6 +3,8 @@ package com.viberoom.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.provider.Settings
+import android.content.Context
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -32,7 +34,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 
-data class User(val name: String, val isAdmin: Boolean = false, var tokens: Int = 0)
+data class User(
+    val name: String,
+    val isAdmin: Boolean = false,
+    var tokens: Int = 0,
+    var diamonds: Int = 0
+)
 
 data class LiveRoom(
     val title: String,
@@ -61,8 +68,9 @@ class MainActivity : ComponentActivity() {
             VibeRoomTheme {
                 val nav = rememberNavController()
                 NavHost(navController = nav, startDestination = "login") {
-                    composable("login") { LoginScreen(nav) }
+                    composable("login") { LoginScreen(nav, this@MainActivity) }
                     composable("home") { HomeScreen(nav) }
+                    composable("profile") { ProfileScreen(nav) }
                     composable("live/{room}") { back ->
                         val roomName = back.arguments?.getString("room") ?: ""
                         LiveRoomScreen(nav, roomName)
@@ -94,7 +102,7 @@ fun VibeRoomTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun LoginScreen(nav: NavHostController) {
+fun LoginScreen(nav: NavHostController, context: Context) {
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var register by remember { mutableStateOf(false) }
@@ -117,7 +125,11 @@ fun LoginScreen(nav: NavHostController) {
             onClick = {
                 error = ""
                 Thread {
-                    val result = ApiClient.authenticate(name.trim(), password, register)
+                    val deviceId = Settings.Secure.getString(
+                        context,
+                        Settings.Secure.ANDROID_ID
+                    )
+                    val result = ApiClient.authenticate(name.trim(), password, register, deviceId)
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
                         result.fold(
                             onSuccess = { authenticated ->
@@ -178,7 +190,11 @@ fun HomeScreen(nav: NavHostController) {
                         Text("VibeRoom", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text("Şu an canlı odalar", color = Color(0xFFAAA6B7))
                     }
-                    Surface(shape = CircleShape, color = Color(0xFF7C3AED), modifier = Modifier.size(44.dp)) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xFF7C3AED),
+                        modifier = Modifier.size(44.dp).clickable { nav.navigate("profile") }
+                    ) {
                         Box(contentAlignment = Alignment.Center) { Text("E", color = Color.White, fontWeight = FontWeight.Bold) }
                     }
                 }

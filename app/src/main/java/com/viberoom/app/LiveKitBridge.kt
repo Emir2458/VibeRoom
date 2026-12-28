@@ -53,4 +53,26 @@ class LiveKitBridge(
             ""
         }
     }
+
+    @JavascriptInterface
+    fun sendGift(recipient: String, amount: Int): String {
+        val session = AppStore.session ?: return "Giriş gerekli"
+        val body = JSONObject()
+            .put("recipient", recipient)
+            .put("amount", amount)
+            .toString()
+        val request = Request.Builder()
+            .url(BuildConfig.API_URL + "/gifts/send")
+            .header("Authorization", "Bearer $session")
+            .post(body.toRequestBody("application/json".toMediaType()))
+            .build()
+        return try {
+            OkHttpClient().newCall(request).execute().use { response ->
+                val payload = JSONObject(response.body?.string().orEmpty())
+                if (response.isSuccessful) "Hediye gönderildi" else payload.optString("error", "Hediye gönderilemedi")
+            }
+        } catch (error: Exception) {
+            "Hediye gönderilemedi"
+        }
+    }
 }
