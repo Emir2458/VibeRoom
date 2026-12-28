@@ -8,12 +8,27 @@ android {
     namespace = "com.viberoom.app"
     compileSdk = 35
 
+    signingConfigs {
+        create("lumiroomDebug") {
+            storeFile = file("../keystore/lumiroom.keystore")
+            storePassword = "lumiroom123"
+            keyAlias = "lumiroom"
+            keyPassword = "lumiroom123"
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("lumiroomDebug")
+        }
+    }
+
     defaultConfig {
         applicationId = "com.viberoom.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         buildConfigField("String", "LIVEKIT_TOKEN_URL", "\"http://10.0.2.2:3001/livekit/token\"")
         buildConfigField("String", "LIVEKIT_WS_URL", "\"ws://10.0.2.2:7880\"")
         buildConfigField("String", "API_URL", "\"http://10.0.2.2:3001\"")

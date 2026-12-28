@@ -13,6 +13,7 @@ Android canlı yayın uygulaması MVP'si. Uygulama; yayın keşfi, LiveKit üzer
 - Para çekme, satın alma ve geri ödemeler **devre dışı**
 - Sahte kullanıcı ve sahte canlı oda gösterilmez
 - Android uygulama adı ve simgesi LumiRoom olarak güncellendi
+- APK sürümleri sabit LumiRoom imza anahtarıyla üretilir
 
 ## Çalıştırma
 
