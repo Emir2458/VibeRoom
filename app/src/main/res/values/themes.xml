@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.VibeRoom" parent="android:style/Theme.Material.Light.NoActionBar" />
+    <string name="app_name">LumiRoom</string>
+    <style name="Theme.LumiRoom" parent="android:style/Theme.Material.Light.NoActionBar" />
 </resources>

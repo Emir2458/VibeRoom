@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         permissions.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
         setContent {
-            VibeRoomTheme {
+            LumiRoomTheme {
                 val nav = rememberNavController()
                 NavHost(navController = nav, startDestination = "login") {
                     composable("login") { LoginScreen(nav, this@MainActivity) }
@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun VibeRoomTheme(content: @Composable () -> Unit) {
+fun LumiRoomTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Color(0xFFBFA6FF),
@@ -115,7 +115,7 @@ fun LoginScreen(nav: NavHostController, context: Context) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("VibeRoom", fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD8CAFF))
+        Text("LumiRoom", fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF2C5FF))
         Text("Canlı odalarda buluş", color = Color(0xFFAAA6B7), modifier = Modifier.padding(bottom = 32.dp))
         OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Kullanıcı adı") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
@@ -187,7 +187,7 @@ fun HomeScreen(nav: NavHostController) {
             item {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Column {
-                        Text("VibeRoom", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Text("LumiRoom", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text("Şu an canlı odalar", color = Color(0xFFAAA6B7))
                     }
                     Surface(

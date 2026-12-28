@@ -1,4 +1,4 @@
-# VibeRoom
+# LumiRoom
 
 Android canlı yayın uygulaması MVP'si. Uygulama; yayın keşfi, LiveKit üzerinden gerçek canlı yayın/izleme, admin paneli ve admin jeton dağıtımını içerir.
 
@@ -12,6 +12,7 @@ Android canlı yayın uygulaması MVP'si. Uygulama; yayın keşfi, LiveKit üzer
 - Jeton dağıtımı
 - Para çekme, satın alma ve geri ödemeler **devre dışı**
 - Sahte kullanıcı ve sahte canlı oda gösterilmez
+- Android uygulama adı ve simgesi LumiRoom olarak güncellendi
 
 ## Çalıştırma
 
