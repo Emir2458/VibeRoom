@@ -21,6 +21,18 @@ fun AdminScreen(nav: NavHostController) {
     var selectedIndex by remember { mutableStateOf(-1) }
     var amount by remember { mutableStateOf("") }
     var allowedRooms by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        val session = AppStore.session ?: return@LaunchedEffect
+        Thread {
+            val result = ApiClient.users(session)
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                result.onSuccess { users ->
+                    AppStore.users.clear()
+                    AppStore.users.addAll(users)
+                }
+            }
+        }.start()
+    }
 
     Column(
         Modifier.fillMaxSize().background(Color(0xFF0B0B12)).padding(16.dp)
@@ -76,10 +88,18 @@ fun AdminScreen(nav: NavHostController) {
         Button(
             onClick = {
                 val value = amount.toIntOrNull() ?: 0
-                if (selectedIndex >= 0 && value > 0) {
+                val session = AppStore.session
+                if (selectedIndex >= 0 && value > 0 && session != null) {
                     val user = AppStore.users[selectedIndex]
-                    AppStore.users[selectedIndex] = user.copy(tokens = user.tokens + value)
-                    amount = ""
+                    Thread {
+                        val result = ApiClient.grant(session, user.name, value)
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            result.onSuccess { updated ->
+                                AppStore.users[selectedIndex] = updated
+                                amount = ""
+                            }
+                        }
+                    }.start()
                 }
             },
             modifier = Modifier.fillMaxWidth(),

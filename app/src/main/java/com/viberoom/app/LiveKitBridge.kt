@@ -24,7 +24,11 @@ class LiveKitBridge(
     fun getTokenUrl(): String = BuildConfig.LIVEKIT_TOKEN_URL
 
     @JavascriptInterface
-    fun getIdentity(): String = if (mode == "publish") "host-${System.currentTimeMillis()}" else "viewer-${System.currentTimeMillis()}"
+    fun getIdentity(): String {
+        val name = AppStore.currentUser?.name?.take(32)?.replace(Regex("[^A-Za-z0-9_-]"), "-")
+            ?: "viewer"
+        return if (mode == "publish") "host-$name" else "viewer-$name"
+    }
 
     @JavascriptInterface
     fun fetchToken(identity: String): String {

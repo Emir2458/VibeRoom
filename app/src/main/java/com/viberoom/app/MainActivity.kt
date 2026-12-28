@@ -44,17 +44,9 @@ data class LiveRoom(
 
 object AppStore {
     var currentUser by mutableStateOf<User?>(null)
-
-    val users = mutableStateListOf(
-        User("Emir", isAdmin = true, tokens = 1000),
-        User("Mert", tokens = 120),
-        User("Selin", tokens = 75)
-    )
-    val rooms = mutableStateListOf(
-        LiveRoom("Gece Sohbeti", "Mert", 284, "gece-sohbeti", "Sohbet"),
-        LiveRoom("Müzik Odası", "Selin", 156, "muzik-odasi", "Müzik"),
-        LiveRoom("Oyun Yayını", "Emir", 92, "oyun-yayini", "Oyun")
-    )
+    var session: String? = null
+    val users = mutableStateListOf<User>()
+    val rooms = mutableStateListOf<LiveRoom>()
 }
 
 class MainActivity : ComponentActivity() {
@@ -105,6 +97,8 @@ fun VibeRoomTheme(content: @Composable () -> Unit) {
 fun LoginScreen(nav: NavHostController) {
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var register by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -121,24 +115,44 @@ fun LoginScreen(nav: NavHostController) {
         Spacer(Modifier.height(20.dp))
         Button(
             onClick = {
-                val normalizedName = name.trim()
-                AppStore.currentUser = AppStore.users.firstOrNull {
-                    it.name.equals(normalizedName, ignoreCase = true)
-                } ?: User(normalizedName.ifBlank { "Misafir" })
-                nav.navigate("home") { popUpTo("login") { inclusive = true } }
+                error = ""
+                Thread {
+                    val result = ApiClient.authenticate(name.trim(), password, register)
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        result.fold(
+                            onSuccess = { authenticated ->
+                                AppStore.session = authenticated.session
+                                AppStore.currentUser = authenticated.user
+                                nav.navigate("home") { popUpTo("login") { inclusive = true } }
+                            },
+                            onFailure = { error = it.message ?: "Giriş başarısız" }
+                        )
+                    }
+                }.start()
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(16.dp)
         ) { Text("Giriş yap") }
-        TextButton(onClick = {
-            AppStore.currentUser = User("Misafir")
-            nav.navigate("home") { popUpTo("login") { inclusive = true } }
-        }) { Text("Misafir olarak devam et") }
+        TextButton(onClick = { register = !register }) {
+            Text(if (register) "Zaten hesabım var" else "Yeni hesap oluştur")
+        }
+        if (error.isNotBlank()) Text(error, color = Color(0xFFFF8A9A))
     }
 }
 
 @Composable
 fun HomeScreen(nav: NavHostController) {
+    LaunchedEffect(Unit) {
+        Thread {
+            val result = ApiClient.rooms()
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                result.onSuccess { rooms ->
+                    AppStore.rooms.clear()
+                    AppStore.rooms.addAll(rooms)
+                }
+            }
+        }.start()
+    }
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = Color(0xFF171722)) {

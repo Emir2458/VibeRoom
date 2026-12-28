@@ -11,6 +11,7 @@ Android canlı yayın uygulaması MVP'si. Uygulama; yayın keşfi, LiveKit üzer
 - Admin kullanıcı listesi
 - Jeton dağıtımı
 - Para çekme, satın alma ve geri ödemeler **devre dışı**
+- Sahte kullanıcı ve sahte canlı oda gösterilmez
 
 ## Çalıştırma
 

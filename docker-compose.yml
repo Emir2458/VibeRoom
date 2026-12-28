@@ -14,9 +14,14 @@ services:
     working_dir: /app
     volumes:
       - ./server:/app
+      - viberoom-data:/data
     command: sh -c "npm install --omit=dev && node index.js"
     ports:
       - "3001:3001"
     environment:
       LIVEKIT_API_KEY: viberoom-key
       LIVEKIT_API_SECRET: viberoom-secret-change-in-production
+      ADMIN_PASSWORD: change-me
+
+volumes:
+  viberoom-data:
