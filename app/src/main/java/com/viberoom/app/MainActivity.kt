@@ -126,7 +126,7 @@ fun LoginScreen(nav: NavHostController, context: Context) {
                 error = ""
                 Thread {
                     val deviceId = Settings.Secure.getString(
-                        context,
+                        context.contentResolver,
                         Settings.Secure.ANDROID_ID
                     )
                     val result = ApiClient.authenticate(name.trim(), password, register, deviceId)
