@@ -43,6 +43,8 @@ data class LiveRoom(
 )
 
 object AppStore {
+    var currentUser by mutableStateOf<User?>(null)
+
     val users = mutableStateListOf(
         User("Emir", isAdmin = true, tokens = 1000),
         User("Mert", tokens = 120),
@@ -73,7 +75,13 @@ class MainActivity : ComponentActivity() {
                         val roomName = back.arguments?.getString("room") ?: ""
                         LiveRoomScreen(nav, roomName)
                     }
-                    composable("admin") { AdminScreen(nav) }
+                    composable("admin") {
+                        if (AppStore.currentUser?.isAdmin == true) {
+                            AdminScreen(nav)
+                        } else {
+                            LaunchedEffect(Unit) { nav.navigate("home") { popUpTo("home") { inclusive = false } } }
+                        }
+                    }
                 }
             }
         }
@@ -112,11 +120,20 @@ fun LoginScreen(nav: NavHostController) {
         OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Şifre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(20.dp))
         Button(
-            onClick = { nav.navigate("home") { popUpTo("login") { inclusive = true } } },
+            onClick = {
+                val normalizedName = name.trim()
+                AppStore.currentUser = AppStore.users.firstOrNull {
+                    it.name.equals(normalizedName, ignoreCase = true)
+                } ?: User(normalizedName.ifBlank { "Misafir" })
+                nav.navigate("home") { popUpTo("login") { inclusive = true } }
+            },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(16.dp)
         ) { Text("Giriş yap") }
-        TextButton(onClick = { nav.navigate("home") }) { Text("Misafir olarak devam et") }
+        TextButton(onClick = {
+            AppStore.currentUser = User("Misafir")
+            nav.navigate("home") { popUpTo("login") { inclusive = true } }
+        }) { Text("Misafir olarak devam et") }
     }
 }
 
@@ -127,7 +144,9 @@ fun HomeScreen(nav: NavHostController) {
             NavigationBar(containerColor = Color(0xFF171722)) {
                 NavigationBarItem(selected = true, onClick = {}, icon = { Text("⌂") }, label = { Text("Keşfet") })
                 NavigationBarItem(selected = false, onClick = { nav.navigate("live/create") }, icon = { Text("●") }, label = { Text("Yayın aç") })
-                NavigationBarItem(selected = false, onClick = { nav.navigate("admin") }, icon = { Text("⚙") }, label = { Text("Admin") })
+                if (AppStore.currentUser?.isAdmin == true) {
+                    NavigationBarItem(selected = false, onClick = { nav.navigate("admin") }, icon = { Text("⚙") }, label = { Text("Admin") })
+                }
             }
         }
     ) { padding ->
